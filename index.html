@@ -1,0 +1,570 @@
+<!DOCTYPE html>  <html lang="vi">    <head>    
+<meta name="viewport" content="width=device-width, initial-scale=1">  
+<meta charset="UTF-8">    
+<title>Trắc nghiệm Tin Học+ Đúng Sai( vanduca9 )</title>    
+<style>  
+.flex-row{  
+display:flex;  
+gap:10px;  
+align-items:flex-start;  
+flex-wrap:wrap;  
+}  
+#scorePopup{  
+position:fixed;  
+top:0;  
+left:0;  
+width:100%;  
+height:100%;  
+background:rgba(0,0,0,0.6);  
+display:none;  
+align-items:center;  
+justify-content:center;  
+z-index:999;  
+}  .popupBox{
+background:white;
+padding:30px;
+border-radius:14px;
+text-align:center;
+width:80%;
+max-width:320px;
+animation:pop 0.4s ease;
+}
+
+.popupBox h1{
+font-size:36px;
+color:#2e7d32;
+margin-bottom:10px;
+}
+
+.popupBox p{
+font-size:22px;
+margin-bottom:15px;
+}
+
+.popupBox button{
+padding:12px 20px;
+font-size:18px;
+background:#1e88e5;
+color:white;
+border:none;
+border-radius:8px;
+}
+
+@keyframes pop{
+0%{transform:scale(0.5);opacity:0}
+100%{transform:scale(1);opacity:1}
+}
+#result{
+animation:pop 0.5s ease;
+}
+
+@keyframes pop{
+0%{transform:scale(0.6);opacity:0}
+100%{transform:scale(1);opacity:1}
+}
+#result{
+margin-top:20px;
+padding:18px;
+font-size:28px;
+font-weight:bold;
+text-align:center;
+background:linear-gradient(135deg,#4caf50,#2e7d32);
+color:white;
+border-radius:12px;
+box-shadow:0 4px 12px rgba(0,0,0,0.2);
+}
+table{
+margin:6px auto;
+font-size:12px;
+background:white;
+border-collapse:collapse;
+max-width:100%;
+}
+
+table th, table td{
+border:1px solid #666;
+padding:3px 5px;
+text-align:center;
+}
+
+table th{
+background:#a2f2f2;
+font-weight:bold;
+}
+white-space:nowrap;
+}
+
+/* toàn trang */
+body{
+font-family:Arial;
+padding:16px;
+line-height:1.6;
+background:#f3f3f3;
+}
+
+.group-grid{
+display:grid;
+grid-template-columns:1fr;
+gap:16px;
+margin-bottom:24px;
+}
+
+.passage{
+font-weight:bold;
+margin-bottom:10px;
+}
+
+.question-row{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:16px;
+}
+
+.question{
+background:white;
+padding:8px 10px;
+border-radius:10px;
+box-shadow:0 2px 6px rgba(0,0,0,0.08);
+}
+
+.question b{
+display:block;
+white-space:pre-line;
+margin-bottom:3px;
+}
+
+.question label{
+display:block;
+margin:4px 0;
+padding:3px 4px;
+border-radius:6px;
+}
+button{
+width:100%;
+padding:14px;
+font-size:18px;
+margin-top:14px;
+border:none;
+border-radius:10px;
+background:#1e88e5;
+color:white;
+font-weight:bold;
+}
+button:empty{
+display:none;
+}
+
+#redoBtn{
+background:#43a047;
+}
+.correct{
+background:#d4edda;
+color:#155724;
+font-weight:bold;
+}
+
+.wrong{
+background:#f8d7da;
+color:#721c24;
+font-weight:bold;
+}
+#topBtn{
+position:fixed;
+bottom:25px;
+right:20px;
+width:55px;
+height:55px;
+border-radius:50%;
+background:#ff9800;
+color:white;
+font-size:26px;
+border:none;
+display:none;
+cursor:pointer;
+box-shadow:0 4px 12px rgba(0,0,0,0.3);
+transition:0.3s;
+}
+
+#topBtn:hover{
+transform:scale(1.1);
+background:#fb8c00;
+}
+#popupDetail{
+font-size:18px;
+margin-bottom:10px;
+}
+
+#popupBar{
+width:100%;
+height:10px;
+background:#ddd;
+border-radius:6px;
+margin-top:8px;
+}
+
+#popupBarFill{
+height:10px;
+width:0%;
+background:#4caf50;
+border-radius:6px;
+transition:0.3s;
+}
+</style>
+
+</head>    
+<body>  <h2>TRẮC NGHIỆM TIN HỌC (40câu)</h2>    
+<form id="quiz"></form>  <h2>PHẦN ĐÚNG / SAI</h2>  
+<div id="dsquiz"></div>  <h3 id="result" style="display:none"></h3>  
+<button id="checkBtn" type="button" onclick="submitAll()">  
+CHECK ĐÁP ÁN THÔI!!!  
+</button>  <button id="redoBtn" type="button" onclick="redoQuiz()" style="display:none">  
+LÀM LẠI  
+</button>  <div id="scorePopup">  
+<div class="popupBox">  <h1>🏆 <span id="popupScore">0 / 62</span></h1>  <p id="popupPercent">0% chính xác</p>  <p id="popupDetail"></p>  <div id="popupBar">  
+<div id="popupBarFill"></div>  
+</div>  <button onclick="redoQuiz()">LÀM LẠI</button>
+<button onclick="closePopup()">ĐÓNG</button>
+
+</div>  
+</div>  
+<button id="topBtn" onclick="goTop()">↑</button>  <script>  
+function closePopup(){  
+document.getElementById("scorePopup").style.display="none";  
+}  
+function goTop(){  
+window.scrollTo({  
+top:0,  
+behavior:"smooth"  
+});  
+}  
+  
+// hiện nút khi cuộn xuống  
+window.onscroll=function(){  
+  
+let btn=document.getElementById("topBtn");  
+  
+if(document.documentElement.scrollTop>200){  
+btn.style.display="block";  
+}else{  
+btn.style.display="none";  
+}  
+  
+}  
+let submitted=false;  
+  
+function shuffle(arr){  
+for(let i=arr.length-1;i>0;i--){  
+let j=Math.floor(Math.random()*(i+1));  
+[arr[i],arr[j]]=[arr[j],arr[i]];  
+}  
+}  
+
+  
+    
+let mcq = [
+
+{q:"Câu 1. Chức năng nào không được cung cấp bởi phần mềm tạo website cơ bản?",a:["Chèn hình ảnh và video","Xuất bản website","Tạo trò chơi trực tuyến","Chèn liên kết"],c:2},
+
+{q:"Câu 2. Khi sử dụng Mobirise, để thêm khối nội dung vào trang web, bạn cần sử dụng nút lệnh nào?",a:["Add Block to Page","Publish","Preview","Browse Computer"],c:0},
+
+{q:"Câu 3. Để thay đổi hình ảnh trên trang web trong Mobirise, bạn cần làm gì?",a:["Chọn Media Image > chọn Browse Computer","Chọn Add Block > chọn Images","Chọn Preview > chỉnh sửa ảnh","Chọn Edit > chỉnh sửa hình ảnh"],c:0},
+
+{q:"Câu 4. Để xem trước trang web sau khi chỉnh sửa trên Mobirise, bạn nên chọn tùy chọn nào?",a:["Preview","Edit","Publish","Add Block"],c:0},
+
+{q:"Câu 5. Phần mềm nào trong danh sách sau là phần mềm tạo website ngoại tuyến?",a:["Wix","Weebly","Adobe Dreamweaver","Google Sites"],c:2},
+
+{q:"Câu 6. Phần nào của trang web thường chứa logo và thanh tìm kiếm?",a:["Phần đầu trang","Thanh điều hướng","Phần nội dung","Phần chân trang"],c:0},
+
+{q:"Câu 7. Khi tạo một website, bước nào dưới đây là bước đầu tiên?",a:["Chuẩn bị nội dung và tư liệu","Phác thảo và thiết kế cấu trúc","Tạo dự án website","Xem trước và xuất bản"],c:1},
+
+{q:"Câu 8. Trang web nào hiển thị thông tin cụ thể về các mục nội dung?",a:["Trang chủ","Trang chuyên mục","Trang chi tiết","Trang giới thiệu"],c:2},
+
+{q:"Câu 9. Trong phần mềm tạo website, để thêm một trang mới hoàn toàn, ta chọn tùy chọn nào?",a:["Add Blank Page","Create New Site","Add Template","Add New Section"],c:0},
+
+{q:"Câu 10. Thành phần nào của trang web giúp người dùng dễ dàng di chuyển giữa các trang?",a:["Phần đầu trang","Thanh điều hướng","Phần nội dung","Phần chân trang"],c:1},
+
+{q:"Câu 11. Phần nào của trang web thường chứa các liên kết nhanh và thông tin bản quyền?",a:["Phần đầu trang","Thanh điều hướng","Phần nội dung","Phần chân trang"],c:3},
+
+{q:"Câu 12. Để tạo trang web mới trong Mobirise, bạn cần vào mục nào?",a:["Sites > Create Site","Pages > Create Page","Media > Add Image","Tools > Site Settings"],c:1},
+
+{q:"Câu 13. Thanh điều hướng thường được đặt ở đâu trên trang web?",a:["Ở cuối trang web","Ở giữa trang web","Ngay dưới phần đầu trang web","Ở bên trái trang web"],c:2},
+
+{q:"Câu 14. Tùy chọn nào trong phần thiết lập thông số cho phép thay đổi kích thước của logo?",a:["Logo Size","Brand Name","Icons Color","Transparent"],c:0},
+
+{q:"Câu 15. Để thêm một liên kết vào một mục nội dung trên thanh điều hướng, ta sử dụng thao tác nào?",a:["Insert icons","Link","Add Block","Remove Block"],c:1},
+
+{q:"Câu 16. Thanh điều hướng có thể hiển thị các mục trải rộng toàn màn hình bằng cách chọn tùy chọn nào?",a:["Full Width","Sticky","Collapsed","Transparent"],c:0},
+
+{q:"Câu 17. Để tạo một danh mục con cho một mục nội dung trên thanh điều hướng, ta sử dụng thao tác nào?",a:["Add Submenu","Insert icons","Link","Remove Block"],c:0},
+
+{q:"Câu 18. Tùy chọn nào cho phép thay đổi màu sắc biểu tượng trên thanh điều hướng?",a:["Color","Icons Color","Logo Size","Brand Name"],c:1},
+
+{q:"Câu 19. Khi thanh điều hướng dài hơn chiều rộng màn hình, tùy chọn nào giúp nó thu gọn lại?",a:["Transparent","Sticky","Collapsed","Full Width"],c:2},
+
+{q:"Câu 20. Để xóa thanh điều hướng, ta làm gì?",a:["Add Block","Remove Block","Block Parameters","Insert icons"],c:1},
+
+{q:"Câu 21. Bài viết trên trang web thường cung cấp thông tin gì?",a:["Thông tin sản phẩm, dịch vụ hoặc tin tức","Chỉ có thông tin sản phẩm","Chỉ có hình ảnh và video","Chỉ có thông tin dịch vụ"],c:0},
+
+{q:"Câu 22. Nội dung bài viết trên trang web có thể được trình bày dưới dạng nào?",a:["Chỉ văn bản","Chỉ hình ảnh","Văn bản, hình ảnh và video","Chỉ video"],c:2},
+
+{q:"Câu 23. Chân trang (footer) thường nằm ở đâu trên trang web?",a:["Ở phần đầu trang web","Ở phần giữa trang web","Ở vị trí dưới cùng của trang web","Ở bên cạnh trang web"],c:2},
+
+{q:"Câu 24. Chân trang thường chứa những thông tin gì?",a:["Chỉ chứa logo","Chỉ chứa thông tin liên hệ","Thông tin liên hệ, bản đồ chỉ đường, bản quyền và liên kết nhanh","Chỉ chứa liên kết nhanh"],c:2},
+
+{q:"Câu 25. Để thêm bài viết vào trang web, bước đầu tiên cần làm gì?",a:["Add Footer","Add Block to Page","Add Image","Add Video"],c:1},
+
+{q:"Câu 26. Trong quá trình tạo bài viết, chức năng nào cho phép chọn nền bài viết là màu, hình ảnh hoặc video?",a:["Title/Subtitle","Full Width","Color/Image/Video","Width"],c:2},
+
+{q:"Câu 27. Để thêm phần chân trang, cần chọn mục nào?",a:["Header","Footer","Sidebar","Content"],c:1},
+
+{q:"Câu 28. Chức năng của Block Parameters khi chỉnh sửa bài viết là gì?",a:["Thêm hình ảnh","Thay đổi nền trang web","Điều chỉnh thông số định dạng của bài viết","Thêm video"],c:2},
+
+{q:"Câu 29. Hình ảnh đại diện và ảnh minh họa trên trang web thường có kích thước như thế nào?",a:["Rất lớn","Nhỏ, đặt xen kẽ nội dung","Vừa phải, nằm dưới thanh điều hướng","Tùy chọn"],c:1},
+
+{q:"Câu 30. Bộ sưu tập (gallery) trên trang web thường hiển thị như thế nào?",a:["Nhiều hình ảnh hoặc video dạng lưới hoặc danh sách","Một hình duy nhất","Video bên trái","Không hiển thị"],c:0},
+{q:"Câu 31. Thanh trượt (slider) trên trang web thường dùng để làm gì?",a:["Hiển thị nhiều hình ảnh hoặc video nhưng chỉ hiển thị từng cái một","Hiển thị một hình duy nhất mà không có chuyển đổi","Chứa các liên kết đến các trang khác trên web","Hiển thị thông tin liên hệ của trang web"],c:0},
+
+{q:"Câu 32. Để thêm hình ảnh vào trang web, bạn nên chọn khối nào từ cửa sổ Add Block to Page?",a:["Text & Code","Image & Video","Gallery & Slider","Navigation"],c:1},
+
+{q:"Câu 33. Để thêm một thanh trượt vào trang web, bạn nên chọn khối nào từ cửa sổ Add Block to Page?",a:["Image & Video","Gallery & Slider","Text & Code","Contact Form"],c:1},
+
+{q:"Câu 34. (Không có trong ảnh - bạn có thể bỏ trống hoặc thêm sau)",a:["","","",""],c:0},
+
+{q:"Câu 35. Biểu mẫu trên trang web chủ yếu được sử dụng để làm gì?",a:["Cung cấp nội dung văn bản cho người dùng","Thu thập thông tin từ người dùng như tên và địa chỉ email","Thiết lập màu nền của trang web","Thay đổi kích thước của các hình ảnh"],c:1},
+
+{q:"Câu 36. Để xem trước trang web trên thiết bị di động trong Mobirise, bạn cần:",a:["Chọn chế độ Mobile View trên thanh công cụ","Chọn chế độ Desktop View","Sử dụng Preview in Browser","Chọn chế độ Full Screen"],c:0},
+
+{q:"Câu 37. Để xuất bản website dưới dạng các tệp HTML trên máy tính, bạn nên:",a:["Chọn Local drive folder và chọn BROWSE để truy cập thư mục mong muốn","Nhập tên miền vào Notification Email","Chọn mobirise.com để xuất bản","Chỉ xem Preview"],c:0},
+
+{q:"Câu 38. Để xem trước trang web trên trình duyệt, bạn nên:",a:["Preview in Browser","Mobile View","Desktop View","Full Screen"],c:0},
+
+{q:"Câu 39. Để thêm một biểu mẫu vào trang web, bước đầu tiên là gì?",a:["Add Block to Page và kéo thả vào trang web","Chỉnh sửa đối tượng trong biểu mẫu","Nhập email vào Notification Email","Thay đổi nội dung trong ô nhập văn bản"],c:0},
+
+{q:"Câu 40. Để xuất bản website và tải lên máy chủ web có sẵn trên Internet, bạn nên:",a:["Chọn FTP trong giao diện xuất bản và nhập thông tin máy chủ web","Chọn Local drive folder","Chọn mobirise.com và nhập tên miền con","Xem trước bằng Preview"],c:0}
+]
+  
+let quiz = document.getElementById("quiz");  
+let qIndex = mcq.length;  
+shuffle ( mcq);  
+mcq.forEach((x,i)=>{  
+  
+let answers = x.a.map((text,index)=>({text,index}));  
+  
+shuffle(answers);  
+  
+x.shuffledAnswers = answers;  
+  
+quiz.innerHTML += `  
+<div class="question" id="q${i}" data-correct="${answers.findIndex(a=>a.index===x.c)}">  
+<div class="flex-row">  
+  
+<div>  
+<b>${x.q}</b>  
+  
+<div class="result"></div>  
+  
+${answers.map((o,idx)=>`  
+<label>  
+<input type="radio" name="q${i}" value="${idx}">  
+${o.text}  
+</label>  
+`).join("")}  
+  
+</div>  
+  
+${x.image ? `<img src="${x.image}" style="max-width:260px">` : ""}  
+  
+</div>  
+  
+</div>  
+`;  
+});  
+    
+// ---------------- 6 câu đúng sai ----------------    
+let dsq = [
+
+{
+q:"Câu 1. Phát biểu sau đây đúng hay sai khi nói về các phần mềm tạo website ngoại tuyến:",
+a:[
+"Yêu cầu kết nối Internet để sử dụng và cập nhật.",
+"Có thể được cài đặt và sử dụng mà không cần kết nối Internet.",
+"Được sử dụng trực tiếp trên trình duyệt web mà không cần cài đặt.",
+"Cung cấp các chức năng chỉnh sửa nội dung nhưng không cho phép xuất bản website."
+],
+c:[0,1,0,0]
+},
+
+{
+q:"Câu 2. Phát biểu sau đây đúng hay sai: Để thay đổi hình ảnh trên trang web trong Mobirise, người dùng cần:",
+a:[
+"Chọn 'Add Block to Page' và chọn hình ảnh từ máy tính.",
+"Chọn 'Media Image' và chọn 'Browse Computer' để cập nhật hình ảnh.",
+"Sử dụng chức năng 'Preview' để thay đổi hình ảnh trực tiếp trên trang web.",
+"Cài đặt lại phần mềm Mobirise để cập nhật hình ảnh mới."
+],
+c:[0,1,0,0]
+},
+
+{
+q:"Câu 3. Phát biểu sau đây đúng hay sai về các đặc điểm của thanh điều hướng:",
+a:[
+"Thanh điều hướng liệt kê các mục nội dung chính của website và liên kết đến các trang web khác.",
+"Thanh điều hướng thường được đặt ở cuối trang web.",
+"Các thành phần như logo, tên website, nút chia sẻ mạng xã hội, nút đăng nhập, đăng ký, và ô tìm kiếm thường được sắp xếp trên thanh điều hướng.",
+"Khi thanh điều hướng không đủ không gian để hiển thị tất cả các liên kết, nó sẽ tự động ẩn đi các liên kết không cần thiết."
+],
+c:[1,0,1,0]
+},
+
+{
+q:"Câu 4. Phát biểu sau đây đúng hay sai về các bước thực hành tạo và chỉnh sửa thanh điều hướng:",
+a:[
+"Để thêm thanh điều hướng vào trang web, ta chọn 'Add Block to Page' và sau đó chọn 'Menu'.",
+"Sau khi thêm thanh điều hướng, một thông báo tùy chọn xuất hiện, và chọn 'OK' để áp dụng thanh điều hướng cho tất cả các trang web trong website.",
+"Tùy chọn 'Full Width' cho phép thanh điều hướng chỉ hiển thị một phần nhỏ trên màn hình.",
+"Để tạo danh mục con, ta chọn mục nội dung cần tạo và chọn 'Add Block'."
+],
+c:[1,1,0,0]
+}
+
+];
+  
+let dsquiz = document.getElementById("dsquiz");  
+  
+dsq.forEach((block,gi)=>{  
+  
+dsquiz.innerHTML += `<div class="question"><b>${block.q}</b>`;  
+  
+block.a.forEach((text,i)=>{  
+  
+let id = qIndex;  
+let name = "q"+id;  
+let correct = block.c[i];  
+  
+dsquiz.innerHTML += `  
+<div id="q${id}" data-correct="${correct}"   
+style="margin:10px 0;padding:8px;background:#f7f7f7;border-radius:6px">  
+  
+<label style="margin-right:10px">  
+<input type="radio" name="${name}" value="1"> Đúng  
+</label>  
+  
+<label style="margin-right:10px">  
+<input type="radio" name="${name}" value="0"> Sai  
+</label>  
+  
+<span>${text}</span>  
+<div class="result"></div>  
+</div>  
+`;  
+  
+qIndex++;  
+  
+});  
+  
+dsquiz.innerHTML += `</div>`;  
+  
+});  
+  
+function submitAll(){  
+  
+let correct=0;  
+let wrong=0;  
+let blank=0;  
+let total=qIndex;  
+  
+let resultBoxes=document.querySelectorAll(".result");  
+  
+for(let i=0;i<qIndex;i++){
+
+let radios=document.getElementsByName("q"+i);
+let chosen=null;
+
+let box=document.getElementById("q"+i);
+let correctValue=box.dataset.correct;
+
+let correctText="";
+let chosenText="";
+
+for(let j=0;j<radios.length;j++){
+
+let r=radios[j];
+let label=r.parentElement;
+
+if(r.value==correctValue){
+correctText=label.innerText;
+label.classList.add("correct");
+}
+
+if(r.checked){
+chosen=r;
+chosenText=label.innerText;
+}
+
+}
+
+if(!chosen){
+
+blank++;
+
+resultBoxes[i].innerHTML=
+"Bạn chọn: <span style='color:red;font-weight:bold'>Chưa chọn ❌</span> - Đáp án: <span style='color:green;font-weight:bold'>"+correctText+"</span>";
+
+}
+
+else if(chosen.value==correctValue){
+
+correct++;
+
+resultBoxes[i].innerHTML=
+"Bạn chọn: <span style='color:green;font-weight:bold'>"+chosenText+" ✔</span>";
+
+}
+
+else{
+
+wrong++;
+
+chosen.parentElement.classList.add("wrong");
+
+resultBoxes[i].innerHTML=
+"Bạn chọn: <span style='color:red;font-weight:bold'>"+chosenText+" ❌</span> - Đáp án: <span style='color:green;font-weight:bold'>"+correctText+"</span>";
+
+}
+
+}
+  
+let percent=Math.round((correct/total)*100);  
+  
+document.getElementById("popupScore").innerHTML =  
+correct+" / "+total;  
+  
+document.getElementById("popupDetail").innerHTML =  
+"✅ Đúng: "+correct+  
+" | ❌ Sai: "+wrong+  
+" | ⚪ Chưa làm: "+blank;  
+  
+document.getElementById("popupPercent").innerHTML =  
+percent+"% chính xác";  
+  
+document.getElementById("scorePopup").style.display="flex";  
+  
+document.getElementById("result").innerHTML =  
+"🏆 Điểm: "+correct+" / "+total;  
+  
+document.getElementById("result").style.display="block";  
+  
+document.getElementById("redoBtn").style.display="block";  
+document.getElementById("checkBtn").style.display="none";  
+  
+document.getElementById("popupBarFill").style.width =  
+percent+"%";  
+  
+}  
+  
+  
+function redoQuiz(){  
+location.reload();  
+}  
+</script>    </body>    
+</html>   
